@@ -29,6 +29,7 @@
 <body>
   <a class="skip-link" href="#contenu">Skip to content</a>
   {% include 'header.html' %}
+  {% block page_band %}<div class="page-band" aria-hidden="true"></div>{% endblock %}
 
   <main id="contenu" class="{% block main_class %}page{% endblock %}">
     {% if messages %}

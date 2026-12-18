@@ -1,8 +1,16 @@
 {% extends 'base.html' %}
+{% block page_band %}{% endblock %}
+{% load static %}
 {% block main_class %}page--full{% endblock %}
 {% block content %}
 
-<section class="hero">
+<section class="hero hero--video">
+  <video class="hero__video" autoplay muted loop playsinline preload="metadata"
+         poster="{% static 'video/hero-poster.jpg' %}" aria-hidden="true">
+    <source src="{% static 'video/hero.mp4' %}" type="video/mp4">
+  </video>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <button type="button" class="hero__pause" aria-pressed="false" data-hero-pause>Pause video</button>
   <div class="hero__inner">
     <div class="hero__text">
       <h1 class="hero__title">What batteries earn on the power market, and why.</h1>
@@ -68,4 +76,23 @@
 </section>
 {% endif %}
 
+<script>
+  // Bouton pause : une animation de plus de 5 secondes doit pouvoir être arrêtée (accessibilité).
+  (function () {
+    var video = document.querySelector('.hero__video');
+    var button = document.querySelector('[data-hero-pause]');
+    if (!video || !button) { return; }
+    button.addEventListener('click', function () {
+      if (video.paused) {
+        video.play();
+        button.textContent = 'Pause video';
+        button.setAttribute('aria-pressed', 'false');
+      } else {
+        video.pause();
+        button.textContent = 'Play video';
+        button.setAttribute('aria-pressed', 'true');
+      }
+    });
+  })();
+</script>
 {% endblock %}
