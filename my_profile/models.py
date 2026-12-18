@@ -22,6 +22,7 @@ class Author(models.Model):
 class Project(models.Model):
     project_name = models.CharField(null=False, max_length=100)
     github_link = models.URLField(max_length=150, unique=True, null=False, blank=False)
+    live_url = models.URLField(max_length=200, blank=True, help_text="Link to the live app, optional")
     def __str__(self):
         return f"{self.project_name}"
 

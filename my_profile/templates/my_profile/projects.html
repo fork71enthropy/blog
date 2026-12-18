@@ -1,19 +1,14 @@
 {% extends "base.html" %}
-
+{% block title %}Projects, Opus Symmetry{% endblock %}
 
 {% block content %}
+    <h1>Projects</h1>
     {% for project in projects %}
     <div class="project">
         <h3>{{ project.project_name }}</h3>
-        <a href="{{ project.github_link }}" target="_blank">Source code</a>
+        <p class="project__links">
+            {% if project.live_url %}<a href="{{ project.live_url }}" target="_blank" rel="noopener">Live app</a> · {% endif %}<a href="{{ project.github_link }}" target="_blank" rel="noopener">Source code</a>
+        </p>
     </div>
     {% endfor %}
 {% endblock %}
-
-
-
-
-
-
-
-
