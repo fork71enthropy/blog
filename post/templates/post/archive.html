@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Archive, Opus Symmetry{% endblock %}
+{% block content %}
+<h1>Archive</h1>
+<p class="post-meta">Earlier articles on Django, web security and servers, written before the blog moved to energy.</p>
+
+<ul class="post-list">
+  {% for post in posts %}
+    <li class="post-list__item">
+      <a href="{% url 'post_detail' post.pk %}">{{ post.title_post }}</a>
+      <span class="post-list__date">{{ post.date_post|date:"j F Y" }}</span>
+    </li>
+  {% empty %}
+    <li class="post-list__item">The archive is empty.</li>
+  {% endfor %}
+</ul>
+
+<p class="archive-note"><a href="{% url 'allposts' %}">Back to current articles</a></p>
+{% endblock %}

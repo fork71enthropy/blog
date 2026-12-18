@@ -1,36 +1,37 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Computer Science & Security{% endblock %}</title>
+  <title>{% block title %}Opus Symmetry{% endblock %}</title>
 
-  <meta property="og:title" content="{% block og_title %}Computer Science & Security{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Personal notes on Django, web security, and computer science.{% endblock %}">
+  <meta property="og:site_name" content="Opus Symmetry">
+  <meta property="og:title" content="{% block og_title %}Opus Symmetry{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Battery storage, electricity markets and the data behind them.{% endblock %}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.opus-symmetry.fr{{ request.path }}">
   <meta name="twitter:card" content="summary">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
-  {% include 'header.html'%}
-  <!-- dans post_detail.html -->
+  <a class="skip-link" href="#contenu">Skip to content</a>
+  {% include 'header.html' %}
 
-
-  <main> 
-    {% for message in messages %}
-      <p><i>{{ message }}</i></p>
-    {% endfor %}
-
-    {% block content %}
-
-    
-    {% endblock %} 
+  <main id="contenu" class="{% block main_class %}page{% endblock %}">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
   </main>
-  {% include 'footer.html'%}
+
+  {% include 'footer.html' %}
 </body>
 </html>

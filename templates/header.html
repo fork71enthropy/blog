@@ -1,39 +1,20 @@
-
-
-
-
-  <!-- ── HEADER ── -->
-  <header>
-    <div class="header-inner">
-      <a class="logo" href="/">devlog<span>.py</span></a>
-      <nav>
-          <a href="/">Articles</a>
-          <a href="/my_profile">About</a>
-          <a href="https://github.com/fork71enthropy/blog" target="_blank">GitHub</a>
-          <a href="/my_profile/projects">Projects</a>
-          <a href="/my_profile/books">Books</a>
-          <a href="/quiz">QUIZ</a>
-          {% if user.is_authenticated %}
-              <span>{{ user.username }}</span>
-              <form method="post" action="{% url 'logout' %}" style="display:inline;">
-                  {% csrf_token %}
-                  <button type="submit">Déconnexion</button>
-              </form>
-          {% else %}
-              <a href="{% url 'login' %}">Connexion</a>
-              <a href="/internaute">Subscribe</a>
-          {% endif %}
-      </nav>
-    </div>
-  </header>
-
-
-
-
-
-
-
-
-
-  
-
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="logo" href="{% url 'allposts' %}">Opus Symmetry</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="{% url 'allposts' %}">Articles</a>
+      <a href="{% url 'all_quizzes' %}">Quiz</a>
+      <a href="{% url 'allprojects' %}">Projects</a>
+      <a href="{% url 'my_profile' %}">About</a>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}" class="site-nav__form">
+          {% csrf_token %}
+          <button type="submit" class="site-nav__link">Sign out ({{ user.username }})</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Sign in</a>
+        <a class="button button--accent" href="{% url 'inscription' %}">Subscribe</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>

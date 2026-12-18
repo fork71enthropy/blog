@@ -1,42 +1,19 @@
-    {% extends 'base.html' %}
-    {% load static %}
-    {% block content %}
-    
-    <ul>
-    {% for post in posts %}
-    
-        <li><h2><a href="{% url 'post_detail' post.pk %}">{{ post.title_post }}</a></h2></li>
-    
-    {% endfor %}
-    </ul>
+{% extends 'base.html' %}
+{% block content %}
+<h1>Articles</h1>
 
-    {% endblock %} 
+<ul class="post-list">
+  {% for post in posts %}
+    <li class="post-list__item">
+      <a href="{% url 'post_detail' post.pk %}">{{ post.title_post }}</a>
+      <span class="post-list__date">{{ post.date_post|date:"j F Y" }}</span>
+    </li>
+  {% empty %}
+    <li class="post-list__item">No articles yet.</li>
+  {% endfor %}
+</ul>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
+{% if has_archive %}
+  <p class="archive-note">Before energy, I wrote about Django, security and servers. <a href="{% url 'archive' %}">Browse the archive</a></p>
+{% endif %}
+{% endblock %}

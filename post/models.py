@@ -21,6 +21,10 @@ class Post(models.Model):
     content_post = models.TextField()
     nb_like_post = models.IntegerField(default=0)
     nb_dislike_post = models.IntegerField(default=0)
+    is_archived = models.BooleanField(
+        default=False,
+        help_text="Cocher pour retirer l'article de l'accueil et le ranger dans les archives.",
+    )
     def __str__(self):
         return f"post {self.id}: {self.title_post} --- {self.date_post}"
 
@@ -40,6 +44,3 @@ class Like_post(models.Model):
 
     class Meta:
         unique_together = ('internaute', 'post')
-
-
-

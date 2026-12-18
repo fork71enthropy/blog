@@ -16,13 +16,13 @@ def inscription(request):
             internaute = form.save() # => mail de bienvenue
             try:
                 send_mail(
-                    subject="Bienvenue sur devlog.py",
+                    subject="Bienvenue sur Opus Symmetry",
                     message=f"Premier mail envoyé à l'utilisateur {internaute.first_name} {internaute.last_name}.",
                     from_email=f"{my_mail}",
                     recipient_list=[internaute.email],
                     fail_silently=False,
                 )
-                messages.success(request, "Tu es maintenant abonné à devlog.py !")
+                messages.success(request, "Tu es maintenant abonné à Opus Symmetry !")
 
             except BadHeaderError :
                 # Quelqu'un a injecté des headers malveillants dans le sujet ou le message
@@ -41,5 +41,3 @@ def ajout_commentaire(request):
     form = InscriptionForm() # affiche un formulaire vide lorsque arrive sur la page
 
     return render(request,'internaute/inscription.html',{'form':form})
-
-

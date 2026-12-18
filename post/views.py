@@ -38,10 +38,14 @@ def post_detail(request, pk):
 
 
 def allposts(request):
-    posts = Post.objects.all()
-    for post in posts:
-        post.content_rendered = render_markdown(post.content_post)
-    return render(request, 'post/accueil.html', {'posts': posts})
+    posts = Post.objects.filter(is_archived=False).order_by('-date_post')
+    has_archive = Post.objects.filter(is_archived=True).exists()
+    return render(request, 'post/accueil.html', {'posts': posts, 'has_archive': has_archive})
+
+
+def archive(request):
+    posts = Post.objects.filter(is_archived=True).order_by('-date_post')
+    return render(request, 'post/archive.html', {'posts': posts})
 
 
 
@@ -52,14 +56,3 @@ def toggle_post_like(request, pk):
     if not created:
         like.delete()
     return redirect('post_detail', pk=post.pk)
-
-
-
-
-
-
-
-
-
-
-
