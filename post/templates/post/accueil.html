@@ -1,19 +1,61 @@
 {% extends 'base.html' %}
+{% block main_class %}page--full{% endblock %}
 {% block content %}
-<h1>Articles</h1>
 
-<ul class="post-list">
-  {% for post in posts %}
-    <li class="post-list__item">
-      <a href="{% url 'post_detail' post.pk %}">{{ post.title_post }}</a>
-      <span class="post-list__date">{{ post.date_post|date:"j F Y" }}</span>
-    </li>
-  {% empty %}
-    <li class="post-list__item">No articles yet.</li>
-  {% endfor %}
-</ul>
+<section class="hero">
+  <div class="hero__inner">
+    <div class="hero__text">
+      <h1 class="hero__title">What batteries earn on the power market, and why.</h1>
+      <p class="hero__lead">Electricity prices, battery storage and the data behind them, with the code to check every number.</p>
+    </div>
+    <aside class="live-panel" aria-label="Live grid data">
+      <p class="live-panel__label">The French grid, live</p>
+      <p class="live-panel__soon">Coming soon: prices, consumption and what a battery would have earned yesterday.</p>
+    </aside>
+  </div>
+</section>
 
-{% if has_archive %}
-  <p class="archive-note">Before energy, I wrote about Django, security and servers. <a href="{% url 'archive' %}">Browse the archive</a></p>
+<section class="home-articles" aria-labelledby="latest">
+  <div class="wrap">
+    <h2 id="latest" class="section-title">Latest article</h2>
+
+    {% if featured %}
+      <a class="featured" href="{% url 'post_detail' featured.pk %}">
+        <p class="card-meta"><strong>{{ featured.category }}</strong>, {{ featured.date_post|date:"j F Y" }}</p>
+        <h3 class="featured__title">{{ featured.title_post }}</h3>
+        <p class="featured__excerpt">{{ featured.excerpt }}</p>
+        <span class="featured__more">Read the article</span>
+      </a>
+    {% else %}
+      <p>No articles yet.</p>
+    {% endif %}
+
+    {% if others %}
+      <h2 class="section-title section-title--small">More articles</h2>
+      <div class="card-grid">
+        {% for post in others %}
+          <a class="card" href="{% url 'post_detail' post.pk %}">
+            <p class="card-meta"><strong>{{ post.category }}</strong>, {{ post.date_post|date:"j F Y" }}</p>
+            <h3 class="card__title">{{ post.title_post }}</h3>
+            <p class="card__excerpt">{{ post.excerpt }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if has_archive %}
+      <p class="archive-note">Before energy, I wrote about Django, security and servers. <a href="{% url 'archive' %}">Browse the archive</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{% if not user.is_authenticated %}
+<section class="subscribe-band" aria-labelledby="subscribe-title">
+  <div class="wrap subscribe-band__inner">
+    <h2 id="subscribe-title" class="subscribe-band__title">Get the next article by email.</h2>
+    <a class="button" href="{% url 'inscription' %}">Subscribe</a>
+  </div>
+</section>
 {% endif %}
+
 {% endblock %}

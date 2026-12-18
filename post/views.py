@@ -1,4 +1,9 @@
+import html
+import re
+
 from django.shortcuts import render, get_object_or_404, redirect
+from django.utils.html import strip_tags
+from django.utils.text import Truncator
 from .models import Post,Like_post
 import markdown
 from django.contrib.auth.decorators import login_required
@@ -37,14 +42,32 @@ def post_detail(request, pk):
     })
 
 
+def excerpt(content, words=35):
+    """Premier paragraphe de l'article en texte brut, pour les cartes de l'accueil.
+
+    On ignore les titres, le code et les tableaux : seul le premier <p> compte.
+    """
+    match = re.search(r'<p>(.*?)</p>', render_markdown(content), re.S)
+    if not match:
+        return ''
+    text = html.unescape(strip_tags(match.group(1)))
+    return Truncator(' '.join(text.split())).words(words)
+
+
 def allposts(request):
-    posts = Post.objects.filter(is_archived=False).order_by('-date_post')
+    posts = list(Post.objects.filter(is_archived=False).select_related('category').order_by('-date_post', '-pk'))
+    for post in posts:
+        post.excerpt = excerpt(post.content_post)
     has_archive = Post.objects.filter(is_archived=True).exists()
-    return render(request, 'post/accueil.html', {'posts': posts, 'has_archive': has_archive})
+    return render(request, 'post/accueil.html', {
+        'featured': posts[0] if posts else None,
+        'others': posts[1:],
+        'has_archive': has_archive,
+    })
 
 
 def archive(request):
-    posts = Post.objects.filter(is_archived=True).order_by('-date_post')
+    posts = Post.objects.filter(is_archived=True).order_by('-date_post', '-pk')
     return render(request, 'post/archive.html', {'posts': posts})
 
 
