@@ -237,8 +237,8 @@ CACHES = {
     },
 }
 
-# API publique : requêtes par minute et par IP
-API_RATE_LIMIT = 60
-API_RATE_LIMIT_MCP = 600
+# API publique, par IP : (fenêtre en secondes, nombre de requêtes)
+API_RATE_LIMITS = [(60, 30), (3600, 500)]
+API_RATE_LIMITS_MCP = [(60, 300), (3600, 5000)]
 # Clé du serveur MCP (en-tête X-Api-Key). Vide : aucune exception à la limite.
 MCP_API_KEY = config('MCP_API_KEY', default='')

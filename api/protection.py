@@ -7,8 +7,6 @@ from django.core.cache import caches
 from django.http import JsonResponse
 from django.utils.crypto import constant_time_compare
 
-WINDOW = 60  # secondes
-
 
 def error(message, status):
     response = JsonResponse({'error': message}, status=status)
@@ -45,24 +43,31 @@ def has_mcp_key(request):
     return bool(expected) and constant_time_compare(request.headers.get('X-Api-Key', ''), expected)
 
 
+def hit(key, window):
+    """Compte une requête et renvoie le total depuis le début de la fenêtre."""
+    cache = caches['ratelimit']
+    cache.add(key, 0, timeout=window)
+    try:
+        return cache.incr(key)
+    except ValueError:  # le compteur vient d'expirer
+        cache.set(key, 1, timeout=window)
+        return 1
+
+
 def rate_limit(view):
     @wraps(view)
     def wrapper(request, *args, **kwargs):
         if has_mcp_key(request):
-            scope, limit = 'mcp', settings.API_RATE_LIMIT_MCP
+            scope, limits = 'mcp', settings.API_RATE_LIMITS_MCP
         else:
-            scope, limit = 'public', settings.API_RATE_LIMIT
-        cache = caches['ratelimit']
-        key = f'{scope}:{client_ip(request)}'
-        cache.add(key, 0, timeout=WINDOW)
-        try:
-            count = cache.incr(key)
-        except ValueError:  # le compteur vient d'expirer
-            cache.set(key, 1, timeout=WINDOW)
-            count = 1
-        if count > limit:
-            response = error('Too many requests', 429)
-            response['Retry-After'] = str(WINDOW)
-            return response
+            scope, limits = 'public', settings.API_RATE_LIMITS
+        ip = client_ip(request)
+        # De la plus courte à la plus longue : une requête refusée par la limite
+        # par minute n'entame pas le quota de l'heure.
+        for window, limit in limits:
+            if hit(f'{scope}:{window}:{ip}', window) > limit:
+                response = error('Too many requests', 429)
+                response['Retry-After'] = str(window)
+                return response
         return view(request, *args, **kwargs)
     return wrapper

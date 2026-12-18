@@ -152,10 +152,10 @@ class RateLimitTest(APITestCase):
         return self.client.get('/api/posts/', HTTP_X_REAL_IP=ip, **headers)
 
     def use_up_public_limit(self, **headers):
-        for _ in range(60):
+        for _ in range(30):
             self.assertEqual(self.get(**headers).status_code, 200)
 
-    def test_429_in_json_after_60_requests(self):
+    def test_429_in_json_after_30_requests(self):
         self.use_up_public_limit()
         response = self.get()
         self.assertEqual(response.status_code, 429)
@@ -173,26 +173,44 @@ class RateLimitTest(APITestCase):
         self.assertEqual(response.status_code, 429)
 
     def test_forged_x_forwarded_for_does_not_bypass_limit(self):
-        for i in range(60):
+        for i in range(30):
             self.get(HTTP_X_FORWARDED_FOR=f'198.51.100.{i}')
         self.assertEqual(self.get(HTTP_X_FORWARDED_FOR='198.51.100.99').status_code, 429)
 
     def test_without_x_real_ip_uses_last_forwarded_entry(self):
-        for i in range(60):
+        for i in range(30):
             self.client.get('/api/posts/', HTTP_X_FORWARDED_FOR=f'198.51.100.{i}, 203.0.113.1')
         response = self.client.get('/api/posts/', HTTP_X_FORWARDED_FOR='198.51.100.99, 203.0.113.1')
         self.assertEqual(response.status_code, 429)
 
     def test_ipv6_counted_by_64_network(self):
-        for i in range(60):
+        for i in range(30):
             self.get(ip=f'2001:db8::{i + 1:x}')
         self.assertEqual(self.get(ip='2001:db8::ffff').status_code, 429)
         self.assertEqual(self.get(ip='2001:db8:0:1::1').status_code, 200)
 
-    def test_right_key_raises_limit_to_600(self):
-        for _ in range(600):
+    def test_right_key_raises_limit_to_300(self):
+        for _ in range(300):
             self.assertEqual(self.get(HTTP_X_API_KEY='test-key').status_code, 200)
         self.assertEqual(self.get(HTTP_X_API_KEY='test-key').status_code, 429)
+
+    def test_hourly_limits(self):
+        for scope, limit, headers in (
+            ('public', 500, {}),
+            ('mcp', 5000, {'HTTP_X_API_KEY': 'test-key'}),
+        ):
+            with self.subTest(scope=scope):
+                caches['ratelimit'].set(f'{scope}:3600:203.0.113.1', limit - 1, timeout=3600)
+                self.assertEqual(self.get(**headers).status_code, 200)
+                response = self.get(**headers)
+                self.assertEqual(response.status_code, 429)
+                self.assertEqual(response['Retry-After'], '3600')
+
+    def test_refused_requests_do_not_use_hourly_quota(self):
+        self.use_up_public_limit()
+        for _ in range(5):
+            self.assertEqual(self.get().status_code, 429)
+        self.assertEqual(caches['ratelimit'].get('public:3600:203.0.113.1'), 30)
 
     def test_wrong_key_gives_no_exception(self):
         self.use_up_public_limit(HTTP_X_API_KEY='wrong')

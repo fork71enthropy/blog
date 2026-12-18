@@ -92,7 +92,7 @@ python manage.py test
 | `EMAIL_BACKEND` | Email backend, console backend in development |
 | `MEDIA_ROOT` | Folder for uploaded images (a mounted volume in production) |
 | `SITE_URL` | Public URL, used in canonical links, the sitemap and the feed |
-| `MCP_API_KEY` | Optional, shared with the MCP server: raises its API limit from 60 to 600 requests per minute |
+| `MCP_API_KEY` | Optional, shared with the MCP server: raises its API limits from 30 to 300 requests per minute and from 500 to 5000 per hour |
 | `AUTHOR_NAME`, `AUTHOR_URL` | Author shown in metadata and structured data |
 
 ## Deployment
