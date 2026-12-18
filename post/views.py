@@ -1,8 +1,11 @@
 import html
+import json
 import re
 
 from django.shortcuts import render, get_object_or_404, redirect
+from django.conf import settings
 from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 from .models import Post,Like_post
 import markdown
@@ -19,9 +22,38 @@ def render_markdown(content):
     )
 
 
-def post_detail(request, pk):
+def post_detail_legacy(request, pk):
+    """Anciennes adresses /post/15/ : redirection permanente vers /post/<slug>/."""
     post = get_object_or_404(Post, pk=pk)
+    return redirect(post, permanent=True)
+
+
+def structured_data(post, description):
+    """Fiche JSON-LD de l'article, lue par Google et les assistants IA."""
+    url = settings.SITE_URL + post.get_absolute_url()
+    data = {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        'headline': post.title_post,
+        'description': description,
+        'datePublished': post.date_post.isoformat(),
+        'dateModified': post.updated_at.isoformat(),
+        'url': url,
+        'mainEntityOfPage': url,
+        'articleSection': str(post.category),
+        'author': {'@type': 'Person', 'name': settings.AUTHOR_NAME, 'url': settings.AUTHOR_URL},
+        'publisher': {'@type': 'Organization', 'name': 'Opus Symmetry', 'url': settings.SITE_URL},
+    }
+    if post.image:
+        data['image'] = settings.SITE_URL + post.image.url
+    # Échapper < empêche un titre contenant "</script>" de sortir de la balise
+    return mark_safe(json.dumps(data, ensure_ascii=False).replace('<', '\\u003c'))
+
+
+def post_detail(request, slug):
+    post = get_object_or_404(Post, slug=slug)
     post.content_rendered = render_markdown(post.content_post)
+    description = excerpt(post.content_post, words=30)
 
     user_has_liked = (
         request.user.is_authenticated
@@ -36,6 +68,8 @@ def post_detail(request, pk):
 
     return render(request, 'post/post_detail.html', {
         'post': post,
+        'description': description,
+        'structured_data': structured_data(post, description),
         'user_has_liked': user_has_liked,
         'liked_comment_ids': liked_comment_ids,
         'comment_form': CommentForm(),
@@ -78,4 +112,4 @@ def toggle_post_like(request, pk):
     like, created = Like_post.objects.get_or_create(internaute=request.user, post=post)
     if not created:
         like.delete()
-    return redirect('post_detail', pk=post.pk)
+    return redirect(post)

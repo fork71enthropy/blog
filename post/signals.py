@@ -11,7 +11,7 @@ from django.conf import settings
 def notify_subscribers(sender, instance, created, **kwargs): #instance c'est l'objet concret qui vient d'être sauvegardé, le n-uplet
     if created:  # seulement à la création, pas à la modification
         abonnes = Internaute.objects.values_list('email', flat=True)
-        post_url = f"{settings.SITE_URL}{reverse('post_detail', args=[instance.pk])}"
+        post_url = f"{settings.SITE_URL}{instance.get_absolute_url()}"
         # à ajouter lorsque mon domaine sera à jour !
         for email in abonnes:
             send_mail(

@@ -14,7 +14,7 @@ def add_comment(request, post_pk):
             comment.post = post
             comment.internaute = request.user
             comment.save()
-    return redirect('post_detail', pk=post.pk)
+    return redirect(post)
 
 
 @login_required
@@ -23,4 +23,4 @@ def toggle_comment_like(request, comment_pk):
     like, created = Liker_com.objects.get_or_create(internaute=request.user, comment=comment)
     if not created:
         like.delete()
-    return redirect('post_detail', pk=comment.post.pk)
+    return redirect(comment.post)

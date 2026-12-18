@@ -65,13 +65,13 @@ class ArchiveTests(TestCase):
         self.assertNotContains(response, self.current.title_post)
 
     def test_un_article_archive_reste_lisible(self):
-        response = self.client.get(reverse('post_detail', args=[self.old.pk]))
+        response = self.client.get(self.old.get_absolute_url())
         self.assertEqual(response.status_code, 200)
 
     def test_sans_archive_pas_de_lien(self):
         self.old.delete()
         response = self.client.get(reverse('allposts'))
-        self.assertNotContains(response, reverse('archive'))
+        self.assertNotContains(response, 'Browse the archive')
 
 
 class HomeTests(TestCase):
@@ -131,7 +131,7 @@ class ImageTests(TestCase):
         )
 
     def test_article_affiche_image_legende_et_encart(self):
-        response = self.client.get(reverse('post_detail', args=[self.post.pk]))
+        response = self.client.get(self.post.get_absolute_url())
         self.assertContains(response, self.post.image.url)
         self.assertContains(response, 'alt="Revenue per MW by month"')
         self.assertContains(response, 'Data: Energy-Charts')
@@ -149,6 +149,68 @@ class ImageTests(TestCase):
         self.post.image = ''
         self.post.takeaway = ''
         self.post.save()
-        response = self.client.get(reverse('post_detail', args=[self.post.pk]))
+        response = self.client.get(self.post.get_absolute_url())
         self.assertNotContains(response, '<figure')
         self.assertNotContains(response, 'What to remember')
+
+class SeoTests(TestCase):
+    def setUp(self):
+        profile = Profile.objects.create(pk=1, bio_description='Hello')
+        self.category = Category.objects.create(category_name='Energy', profile=profile)
+        self.post = Post.objects.create(
+            title_post='Why French Electricity Prices Go Negative', category=self.category,
+            content_post='In 2025, producers paid to sell their electricity for **500 hours**.',
+        )
+
+    def test_adresse_lisible_creee_depuis_le_titre(self):
+        self.assertEqual(self.post.slug, 'why-french-electricity-prices-go-negative')
+        self.assertEqual(self.post.get_absolute_url(), '/post/why-french-electricity-prices-go-negative/')
+
+    def test_deux_titres_proches_donnent_deux_adresses(self):
+        other = Post.objects.create(
+            title_post='Why French Electricity Prices Go Negative!', category=self.category, content_post='x',
+        )
+        self.assertEqual(other.slug, 'why-french-electricity-prices-go-negative-2')
+
+    def test_changer_le_titre_ne_change_pas_l_adresse(self):
+        self.post.title_post = 'A new title'
+        self.post.save()
+        self.assertEqual(self.post.slug, 'why-french-electricity-prices-go-negative')
+
+    def test_ancienne_adresse_redirige_definitivement(self):
+        response = self.client.get(f'/post/{self.post.pk}/')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], self.post.get_absolute_url())
+
+    def test_page_article_a_description_canonique_et_json_ld(self):
+        response = self.client.get(self.post.get_absolute_url())
+        self.assertContains(response, '<meta name="description" content="In 2025, producers paid to sell their electricity for 500 hours.">', html=False)
+        self.assertContains(response, 'rel="canonical" href="https://www.opus-symmetry.fr/post/why-french-electricity-prices-go-negative/"')
+        self.assertContains(response, '"@type": "BlogPosting"')
+        self.assertContains(response, 'og:type" content="article"')
+        self.assertContains(response, '"author": {"@type": "Person", "name": "fork71enthropy"')
+
+    def test_json_ld_ne_peut_pas_fermer_la_balise_script(self):
+        self.post.title_post = 'Prices </script><script>alert(1)</script>'
+        self.post.save()
+        response = self.client.get(self.post.get_absolute_url())
+        self.assertNotContains(response, '</script><script>alert(1)')
+
+    def test_sitemap_liste_les_articles_en_https_www(self):
+        response = self.client.get('/sitemap.xml')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<loc>https://www.opus-symmetry.fr/post/why-french-electricity-prices-go-negative/</loc>')
+        self.assertContains(response, '<loc>https://www.opus-symmetry.fr/archive/</loc>')
+
+    def test_robots_txt_annonce_le_sitemap(self):
+        response = self.client.get('/robots.txt')
+        self.assertEqual(response['Content-Type'], 'text/plain')
+        self.assertContains(response, 'Sitemap: https://www.opus-symmetry.fr/sitemap.xml')
+        self.assertContains(response, 'Allow: /')
+
+    def test_flux_rss_sans_les_archives(self):
+        Post.objects.create(title_post='Old Django post', category=self.category, content_post='x', is_archived=True)
+        response = self.client.get('/feed/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, self.post.title_post)
+        self.assertNotContains(response, 'Old Django post')

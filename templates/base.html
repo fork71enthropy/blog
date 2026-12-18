@@ -6,12 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Opus Symmetry{% endblock %}</title>
 
+  <meta name="description" content="{% block meta_description %}Battery storage, electricity markets and the data behind them, with the code to check every number.{% endblock %}">
+  <meta name="author" content="{{ AUTHOR_NAME }}">
+  <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+  <link rel="alternate" type="application/rss+xml" title="Opus Symmetry" href="{% url 'feed' %}">
+
   <meta property="og:site_name" content="Opus Symmetry">
   <meta property="og:title" content="{% block og_title %}Opus Symmetry{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}Battery storage, electricity markets and the data behind them.{% endblock %}">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.opus-symmetry.fr{{ request.path }}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:description" content="{% block og_description %}Battery storage, electricity markets and the data behind them, with the code to check every number.{% endblock %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  {% block og_image %}{% endblock %}
+  <meta name="twitter:card" content="{% block twitter_card %}summary{% endblock %}">
+  {% block structured_data %}{% endblock %}
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

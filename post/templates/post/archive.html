@@ -7,7 +7,7 @@
 <ul class="post-list">
   {% for post in posts %}
     <li class="post-list__item">
-      <a href="{% url 'post_detail' post.pk %}">{{ post.title_post }}</a>
+      <a href="{{ post.get_absolute_url }}">{{ post.title_post }}</a>
       <span class="post-list__date">{{ post.date_post|date:"j F Y" }}</span>
     </li>
   {% empty %}

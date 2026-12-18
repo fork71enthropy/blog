@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     'blog',
     'internaute',
     'my_profile',
@@ -98,6 +99,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'blog.context_processors.site',
             ],
         },
     },
@@ -195,7 +197,16 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_TIMEOUT = 10
 
 # settings.py
-SITE_URL = "https://opus-symmetry.fr"
+# Railway reçoit le HTTPS et transmet la requête en HTTP : cet en-tête dit à Django
+# que la requête d'origine était sécurisée (liens RSS en https, etc.)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Adresse canonique du site : liens absolus, sitemap, partage sur les réseaux
+SITE_URL = config('SITE_URL', default='https://www.opus-symmetry.fr')
+
+# Auteur des articles, tel qu'affiché à Google et aux assistants IA
+AUTHOR_NAME = config('AUTHOR_NAME', default='fork71enthropy')
+AUTHOR_URL = config('AUTHOR_URL', default='https://github.com/fork71enthropy')
 
 
 #CMD exec gunicorn blog.wsgi:application --bind 0.0.0.0:$PORT

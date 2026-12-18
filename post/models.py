@@ -1,4 +1,6 @@
 from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 from my_profile.models import Profile
 from internaute.models import Internaute
 
@@ -16,7 +18,12 @@ class Category(models.Model):
 
 class Post(models.Model):
     title_post = models.CharField(unique=True,null=False,max_length=100)
+    slug = models.SlugField(
+        max_length=120, unique=True, blank=True,
+        help_text="Fin de l'adresse de l'article. Laisser vide : rempli à partir du titre. Ne plus le changer une fois publié.",
+    )
     date_post = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
     category = models.ForeignKey(Category,on_delete=models.CASCADE,related_name='post')
     content_post = models.TextField()
     nb_like_post = models.IntegerField(default=0)
@@ -41,8 +48,25 @@ class Post(models.Model):
         blank=True,
         help_text="Encart « What to remember » : l'essentiel en deux ou trois phrases.",
     )
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = unique_slug(self.title_post, Post.objects.exclude(pk=self.pk))
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse('post_detail', kwargs={'slug': self.slug})
+
     def __str__(self):
         return f"post {self.id}: {self.title_post} --- {self.date_post}"
+
+
+def unique_slug(title, queryset):
+    """slugify(titre), avec -2, -3... si l'adresse est déjà prise."""
+    base = slugify(title)[:100] or 'post'
+    slug, n = base, 2
+    while queryset.filter(slug=slug).exists():
+        slug, n = f'{base}-{n}', n + 1
+    return slug
 
 
 #Un internaute peut liker(resp disliker) un post max 1 fois, donc pas besoin d'avoir les deux attributs 

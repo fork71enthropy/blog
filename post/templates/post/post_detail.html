@@ -1,11 +1,18 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title_post }}, Opus Symmetry{% endblock %}
 {% block og_title %}{{ post.title_post }}{% endblock %}
+{% block meta_description %}{{ description }}{% endblock %}
+{% block og_description %}{{ description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if post.image %}<meta property="og:image" content="{{ SITE_URL }}{{ post.image.url }}">
+  <meta property="og:image:alt" content="{{ post.image_alt }}">{% endif %}{% endblock %}
+{% block twitter_card %}{% if post.image %}summary_large_image{% else %}summary{% endif %}{% endblock %}
+{% block structured_data %}<script type="application/ld+json">{{ structured_data }}</script>{% endblock %}
 {% block main_class %}page page--article{% endblock %}
 {% block content %}
 <article class="article">
   <header class="article__header">
-    <p class="card-meta"><strong>{{ post.category }}</strong>, {{ post.date_post|date:"j F Y" }}</p>
+    <p class="card-meta"><strong>{{ post.category }}</strong>, <time datetime="{{ post.date_post|date:'c' }}">{{ post.date_post|date:"j F Y" }}</time></p>
     <h1>{{ post.title_post }}</h1>
   </header>
 

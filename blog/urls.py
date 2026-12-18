@@ -17,7 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include, re_path
 from django.conf import settings
+from django.contrib.sitemaps.views import sitemap
+from django.http import HttpResponse
 from django.views.static import serve
+
+from post.sitemaps import sitemaps
 
 
 def media(request, path):
@@ -26,7 +30,23 @@ def media(request, path):
     return serve(request, path, document_root=settings.MEDIA_ROOT)
 
 
+def robots_txt(request):
+    # Tous les robots sont les bienvenus, y compris ceux des assistants IA
+    # (GPTBot, ClaudeBot, PerplexityBot...) : un seul groupe "*" les couvre tous.
+    lines = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /internaute/',
+        'Disallow: /comment/',
+        '',
+        f'Sitemap: {settings.SITE_URL}/sitemap.xml',
+    ]
+    return HttpResponse('\n'.join(lines) + '\n', content_type='text/plain')
+
+
 urlpatterns = [
+    path('robots.txt', robots_txt),
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='sitemap'),
     path(settings.ADMIN_URL, admin.site.urls),
     path('',include('post.urls')),
     path('my_profile/',include('my_profile.urls')),
@@ -35,4 +55,3 @@ urlpatterns = [
     path('quiz/', include('quiz.urls')),
     re_path(r'^media/(?P<path>.*)$', media),
 ]
-
