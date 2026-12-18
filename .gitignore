@@ -9,5 +9,6 @@ db.sqlite3*
 *backup*.json
 *.sql
 *.dump
-*.txt
 media/
+commandes_utiles.txt
+logs_erreurs.txt
