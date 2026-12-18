@@ -5,4 +5,5 @@ class CommentForm(forms.ModelForm):
     class Meta:
         model = Comment
         fields = ['text']
-        widgets = {'text': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Ton commentaire...'})}
+        labels = {'text': 'Your comment'}
+        widgets = {'text': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Share a question or a correction...'})}
