@@ -25,6 +25,22 @@ class Post(models.Model):
         default=False,
         help_text="Cocher pour retirer l'article de l'accueil et le ranger dans les archives.",
     )
+    image = models.ImageField(
+        upload_to='posts/', blank=True,
+        help_text="Graphique principal : couverture sur l'accueil et en tête de l'article.",
+    )
+    image_alt = models.CharField(
+        max_length=200, blank=True,
+        help_text="Ce que montre l'image, en une phrase, pour les lecteurs d'écran et les moteurs.",
+    )
+    image_caption = models.CharField(
+        max_length=200, blank=True,
+        help_text="Légende sous l'image, par exemple la source des données.",
+    )
+    takeaway = models.TextField(
+        blank=True,
+        help_text="Encart « What to remember » : l'essentiel en deux ou trois phrases.",
+    )
     def __str__(self):
         return f"post {self.id}: {self.title_post} --- {self.date_post}"
 

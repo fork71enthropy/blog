@@ -204,3 +204,9 @@ SITE_URL = "https://opus-symmetry.fr"
 #commande pour tester un nom de domaine
 #dig opus-symmetry.fr @213.186.33.99
 #nslookup opus-symmetry.fr
+
+
+# Fichiers envoyés depuis l'admin (images des articles).
+# En prod, MEDIA_ROOT pointe vers le volume Railway.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = Path(config('MEDIA_ROOT', default=str(BASE_DIR / 'media')))

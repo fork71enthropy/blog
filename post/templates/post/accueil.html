@@ -20,11 +20,16 @@
     <h2 id="latest" class="section-title">Latest article</h2>
 
     {% if featured %}
-      <a class="featured" href="{% url 'post_detail' featured.pk %}">
+      <a class="featured{% if featured.image %} featured--image{% endif %}" href="{% url 'post_detail' featured.pk %}">
+        {% if featured.image %}
+          <img class="featured__image" src="{{ featured.image.url }}" alt="{{ featured.image_alt }}">
+        {% endif %}
+        <div class="featured__text">
         <p class="card-meta"><strong>{{ featured.category }}</strong>, {{ featured.date_post|date:"j F Y" }}</p>
         <h3 class="featured__title">{{ featured.title_post }}</h3>
         <p class="featured__excerpt">{{ featured.excerpt }}</p>
         <span class="featured__more">Read the article</span>
+        </div>
       </a>
     {% else %}
       <p>No articles yet.</p>
@@ -35,9 +40,14 @@
       <div class="card-grid">
         {% for post in others %}
           <a class="card" href="{% url 'post_detail' post.pk %}">
+            {% if post.image %}
+              <img class="card__image" src="{{ post.image.url }}" alt="{{ post.image_alt }}">
+            {% endif %}
+            <div class="card__text">
             <p class="card-meta"><strong>{{ post.category }}</strong>, {{ post.date_post|date:"j F Y" }}</p>
             <h3 class="card__title">{{ post.title_post }}</h3>
             <p class="card__excerpt">{{ post.excerpt }}</p>
+            </div>
           </a>
         {% endfor %}
       </div>

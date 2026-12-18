@@ -1,4 +1,11 @@
+import shutil
+import tempfile
+from io import BytesIO
+
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from PIL import Image
 from django.test import TestCase
 from django.urls import reverse
 
@@ -96,3 +103,52 @@ class HomeTests(TestCase):
         )
         response = self.client.get(reverse('allposts'))
         self.assertEqual(response.context['featured'].excerpt, 'Prices "went" negative.')
+
+
+def make_png():
+    buffer = BytesIO()
+    Image.new('RGB', (40, 25), '#FFD23F').save(buffer, 'PNG')
+    return SimpleUploadedFile('chart.png', buffer.getvalue(), content_type='image/png')
+
+
+MEDIA_TMP = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=MEDIA_TMP)
+class ImageTests(TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(MEDIA_TMP, ignore_errors=True)
+        super().tearDownClass()
+
+    def setUp(self):
+        profile = Profile.objects.create(pk=1, bio_description='Hello')
+        category = Category.objects.create(category_name='Energy', profile=profile)
+        self.post = Post.objects.create(
+            title_post='Battery revenue', category=category, content_post='Text.',
+            image=make_png(), image_alt='Revenue per MW by month', image_caption='Data: Energy-Charts',
+            takeaway='A better forecast is worth money.',
+        )
+
+    def test_article_affiche_image_legende_et_encart(self):
+        response = self.client.get(reverse('post_detail', args=[self.post.pk]))
+        self.assertContains(response, self.post.image.url)
+        self.assertContains(response, 'alt="Revenue per MW by month"')
+        self.assertContains(response, 'Data: Energy-Charts')
+        self.assertContains(response, 'What to remember')
+
+    def test_accueil_affiche_l_image(self):
+        response = self.client.get(reverse('allposts'))
+        self.assertContains(response, self.post.image.url)
+
+    def test_image_servie_par_django(self):
+        response = self.client.get(self.post.image.url)
+        self.assertEqual(response.status_code, 200)
+
+    def test_article_sans_image_ni_encart(self):
+        self.post.image = ''
+        self.post.takeaway = ''
+        self.post.save()
+        response = self.client.get(reverse('post_detail', args=[self.post.pk]))
+        self.assertNotContains(response, '<figure')
+        self.assertNotContains(response, 'What to remember')
