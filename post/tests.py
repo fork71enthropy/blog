@@ -32,6 +32,12 @@ class LayoutTests(TestCase):
         self.assertContains(response, 'Subscribe')
         self.assertContains(response, 'Sign in')
 
+    def test_menu_affiche_for_ai_et_plus_quiz(self):
+        response = self.client.get(reverse('allposts'))
+        header = response.content.decode().split('<header class="site-header">', 1)[1].split('</header>', 1)[0]
+        self.assertIn(f'<a href="{reverse("ai_assistants")}">For AI</a>', header)
+        self.assertNotIn('Quiz', header)
+
     def test_membre_connecte_voit_sign_out(self):
         user = get_user_model().objects.create_user(
             username='lecteur', email='lecteur@example.com', password='mot-de-passe-test'
