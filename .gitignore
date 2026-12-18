@@ -12,3 +12,6 @@ db.sqlite3*
 media/
 commandes_utiles.txt
 logs_erreurs.txt
+.ipynb_checkpoints/
+*.ipynb
+CLAUDE.md
