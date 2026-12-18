@@ -30,7 +30,7 @@ class StaticSitemap(SiteSitemap):
     priority = 0.5
 
     def items(self):
-        return ['allposts', 'archive', 'my_profile', 'allprojects']
+        return ['allposts', 'archive', 'my_profile', 'allprojects', 'ai_assistants']
 
     def location(self, name):
         return reverse(name)

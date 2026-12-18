@@ -214,3 +214,20 @@ class SeoTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.post.title_post)
         self.assertNotContains(response, 'Old Django post')
+
+
+class AiAssistantsTests(TestCase):
+    def test_page_affiche_l_adresse_du_serveur(self):
+        response = self.client.get('/ai/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<title>Use Opus Symmetry with your AI assistant</title>')
+        self.assertContains(response, 'https://mcp.opus-symmetry.fr/mcp')
+
+    def test_page_dans_le_sitemap(self):
+        response = self.client.get('/sitemap.xml')
+        self.assertContains(response, '<loc>https://www.opus-symmetry.fr/ai/</loc>')
+
+    def test_lien_dans_le_pied_de_page(self):
+        response = self.client.get(reverse('allposts'))
+        footer = response.content.decode().split('<footer', 1)[1]
+        self.assertIn('<a href="/ai/">AI assistants</a>', footer)

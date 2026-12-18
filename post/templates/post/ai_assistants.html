@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Use Opus Symmetry with your AI assistant{% endblock %}
+{% block meta_description %}Connect Claude Code or any MCP client to Opus Symmetry and let your AI assistant list, search and read articles on electricity markets and battery storage.{% endblock %}
+{% block og_title %}Use Opus Symmetry with your AI assistant{% endblock %}
+{% block og_description %}Connect Claude Code or any MCP client to Opus Symmetry and let your AI assistant list, search and read articles on electricity markets and battery storage.{% endblock %}
+
+{% block content %}
+<h1>Use Opus Symmetry with your AI assistant</h1>
+<p>Opus Symmetry runs a public, read-only <a href="https://modelcontextprotocol.io">MCP</a> server that lets an AI assistant list, search and read the articles on this blog.</p>
+
+<h2>Server address</h2>
+<pre><code>https://mcp.opus-symmetry.fr/mcp</code></pre>
+
+<h2>Connect your assistant</h2>
+<h3>Claude Code</h3>
+<p>Run this command in a terminal:</p>
+<pre><code>claude mcp add --transport http opus-symmetry https://mcp.opus-symmetry.fr/mcp</code></pre>
+<h3>Other MCP clients</h3>
+<p>Any MCP client that accepts a remote HTTP server will work. Add a new server in its settings, choose HTTP (sometimes called "Streamable HTTP") as the transport, and enter the address above. No account or API key is needed.</p>
+
+<h2>What your assistant can do</h2>
+<ul>
+  <li><code>list_articles</code> lists all current articles with their metadata and a short excerpt.</li>
+  <li><code>search_articles</code> searches article titles and contents for a keyword.</li>
+  <li><code>get_article</code> returns one full article in Markdown, with its key takeaway.</li>
+</ul>
+
+<h2>Questions to try</h2>
+<ul>
+  <li>"What does Opus Symmetry say about negative electricity prices?"</li>
+  <li>"Find the Opus Symmetry articles about battery storage and summarize each one."</li>
+  <li>"Read the latest Opus Symmetry article and explain its key takeaway."</li>
+</ul>
+
+<h2>JSON API</h2>
+<p>The same articles are available through a public, read-only JSON API:</p>
+<ul>
+  <li><a href="{% url 'api_post_list' %}"><code>/api/posts/</code></a> lists all current articles.</li>
+  <li><code>/api/posts/?q=...</code> searches titles and contents.</li>
+  <li><code>/api/posts/&lt;slug&gt;/</code> returns one full article.</li>
+</ul>
+
+<h2>Source code</h2>
+<p>The MCP server is open source: <a href="https://github.com/fork71enthropy/opus-symmetry-mcp">opus-symmetry-mcp on GitHub</a>.</p>
+{% endblock %}

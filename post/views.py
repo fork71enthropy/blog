@@ -105,6 +105,10 @@ def archive(request):
     return render(request, 'post/archive.html', {'posts': posts})
 
 
+def ai_assistants(request):
+    return render(request, 'post/ai_assistants.html')
+
+
 
 @login_required
 def toggle_post_like(request, pk):
