@@ -53,5 +53,6 @@ urlpatterns = [
     path('internaute/',include('internaute.urls')),
     path('comment/',include('comment.urls')),
     path('quiz/', include('quiz.urls')),
+    path('api/', include('api.urls')),
     re_path(r'^media/(?P<path>.*)$', media),
 ]
