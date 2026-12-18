@@ -232,9 +232,11 @@ img { max-width: 100%; height: auto; }
 }
 .hero__pause:focus-visible { outline-color: var(--accent); }
 
-/* Pas de vidéo pour qui a désactivé les animations, ni sur téléphone (données mobiles) */
+/* Pas de vidéo pour qui a désactivé les animations, ni sur téléphone (données mobiles) :
+   on affiche à la place l'image fixe tirée de la vidéo, sous le même voile sombre */
 @media (prefers-reduced-motion: reduce), (max-width: 640px) {
   .hero__video, .hero__pause { display: none; }
+  .hero--video { background: var(--night) url("../video/hero-poster.jpg") center / cover no-repeat; }
 }
 .hero__title {
   font-size: clamp(2.5rem, 5.4vw, 4.6rem);
