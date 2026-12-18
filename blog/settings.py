@@ -221,3 +221,24 @@ AUTHOR_URL = config('AUTHOR_URL', default='https://github.com/fork71enthropy')
 # En prod, MEDIA_ROOT pointe vers le volume Railway.
 MEDIA_URL = '/media/'
 MEDIA_ROOT = Path(config('MEDIA_ROOT', default=str(BASE_DIR / 'media')))
+
+
+# Cache en mémoire, propre à chaque processus Gunicorn. Les compteurs de la limite
+# de débit ont leur propre cache : les réponses de l'API ne peuvent pas les évincer.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'default',
+    },
+    'ratelimit': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'ratelimit',
+        'OPTIONS': {'MAX_ENTRIES': 10000},
+    },
+}
+
+# API publique : requêtes par minute et par IP
+API_RATE_LIMIT = 60
+API_RATE_LIMIT_MCP = 600
+# Clé du serveur MCP (en-tête X-Api-Key). Vide : aucune exception à la limite.
+MCP_API_KEY = config('MCP_API_KEY', default='')

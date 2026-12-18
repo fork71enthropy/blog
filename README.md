@@ -39,7 +39,7 @@ comment/       Comments on articles
 quiz/          Quizzes, questions, attempts
 internaute/    Sign up, sign in, subscriptions
 my_profile/    About page, projects, books
-api/           REST API (not exposed yet)
+api/           Public read-only JSON API (/api/posts/), cached and rate limited
 templates/     Base layout, header, footer
 ```
 
@@ -92,6 +92,7 @@ python manage.py test
 | `EMAIL_BACKEND` | Email backend, console backend in development |
 | `MEDIA_ROOT` | Folder for uploaded images (a mounted volume in production) |
 | `SITE_URL` | Public URL, used in canonical links, the sitemap and the feed |
+| `MCP_API_KEY` | Optional, shared with the MCP server: raises its API limit from 60 to 600 requests per minute |
 | `AUTHOR_NAME`, `AUTHOR_URL` | Author shown in metadata and structured data |
 
 ## Deployment
