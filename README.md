@@ -18,6 +18,7 @@ It is the companion of [ElectricityPricing2026_FR](https://github.com/fork71enth
 - **Comments and likes** for signed-in readers.
 - **Subscriptions** with email notifications sent through Resend.
 - **Live grid panel** on the home page, linking to the ElectricityPricing dashboard.
+- **AI assistants page** at [`/ai/`](https://www.opus-symmetry.fr/ai/): how to connect Claude or any MCP client to the blog.
 
 ## Stack
 
@@ -95,6 +96,36 @@ python manage.py test
 | `SITE_URL` | Public URL, used in canonical links, the sitemap and the feed |
 | `MCP_API_KEY` | Optional, shared with the MCP server: raises its API limits from 30 to 300 requests per minute and from 500 to 5000 per hour |
 | `AUTHOR_NAME`, `AUTHOR_URL` | Author shown in metadata and structured data |
+
+## Public API
+
+The current articles are available as JSON, read-only and without an account. Archived articles are not included.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/posts/` | The most recent articles, newest first, 50 at most |
+| `GET /api/posts/?q=battery` | The same list, filtered by a keyword in the title or the content |
+| `GET /api/posts/<slug>/` | One full article |
+
+`q` is optional and must be 2 to 100 characters long, otherwise the API answers with a 400 error. An unknown or archived slug gives a 404. These errors are JSON too: `{"error": "..."}`.
+
+**Fields.** The list is wrapped in a `posts` key. Each article has `title`, `slug`, `url`, `category`, `published`, `updated`, `excerpt` and `image` (`null` without a cover image). The single article endpoint adds `takeaway` and `content`, the full text in Markdown.
+
+**Limits.** Each IP address can send 30 requests per minute and 500 per hour, both endpoints combined. Beyond that, the API answers with a 429 error and a `Retry-After` header, in seconds. Responses are cached for 5 minutes, so a new or edited article can take a few minutes to appear.
+
+A trusted client can get higher limits by sending an `X-Api-Key` header that matches the `MCP_API_KEY` variable set on the server.
+
+```bash
+curl "https://www.opus-symmetry.fr/api/posts/?q=battery"
+```
+
+## MCP server
+
+An [MCP](https://modelcontextprotocol.io) server lets AI assistants list, search and read the articles through this API:
+
+- Address: `https://mcp.opus-symmetry.fr/mcp`
+- Source code: [opus-symmetry-mcp](https://github.com/fork71enthropy/opus-symmetry-mcp)
+- How to connect an assistant: [www.opus-symmetry.fr/ai/](https://www.opus-symmetry.fr/ai/)
 
 ## Deployment
 
