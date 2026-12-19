@@ -367,6 +367,8 @@ pre {
   line-height: 1.6;
 }
 pre code { background: none; padding: 0; font-size: inherit; }
+/* Page /ai/ : les commandes passent à la ligne au lieu de défiler */
+.page--wrap-code pre, .page--wrap-code code { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ── Tableaux, citations, séparateurs ────────────────── */
 table { border-collapse: collapse; margin: 1.5rem 0; font-variant-numeric: tabular-nums; }

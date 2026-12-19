@@ -4,6 +4,8 @@
 {% block og_title %}Use Opus Symmetry with your AI assistant{% endblock %}
 {% block og_description %}Connect Claude Code or any MCP client to Opus Symmetry and let your AI assistant list, search and read articles on electricity markets and battery storage.{% endblock %}
 
+{% block main_class %}page page--wrap-code{% endblock %}
+
 {% block content %}
 <h1>Use Opus Symmetry with your AI assistant</h1>
 <p>Opus Symmetry runs a public, read-only <a href="https://modelcontextprotocol.io">MCP</a> server that lets an AI assistant list, search and read the articles on this blog.</p>
@@ -12,6 +14,14 @@
 <pre><code>https://mcp.opus-symmetry.fr/mcp</code></pre>
 
 <h2>Connect your assistant</h2>
+<h3>Claude (web, desktop and mobile apps)</h3>
+<p>Add the connector from a web browser:</p>
+<ol>
+  <li>On <a href="https://claude.ai">claude.ai</a>, open <strong>Customize &gt; Connectors</strong>.</li>
+  <li>Click <strong>Add custom connector</strong>.</li>
+  <li>Enter the address <code>https://mcp.opus-symmetry.fr/mcp</code>, then click <strong>Add</strong>.</li>
+</ol>
+<p>The connector is then available in the mobile app too. The free plan allows one custom connector.</p>
 <h3>Claude Code</h3>
 <p>Run this command in a terminal:</p>
 <pre><code>claude mcp add --transport http opus-symmetry https://mcp.opus-symmetry.fr/mcp</code></pre>

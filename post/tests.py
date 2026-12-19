@@ -229,6 +229,26 @@ class AiAssistantsTests(TestCase):
         self.assertContains(response, '<title>Use Opus Symmetry with your AI assistant</title>')
         self.assertContains(response, 'https://mcp.opus-symmetry.fr/mcp')
 
+    def test_section_claude_avant_claude_code(self):
+        content = self.client.get('/ai/').content.decode()
+        titles = [
+            '<h2>Connect your assistant</h2>',
+            '<h3>Claude (web, desktop and mobile apps)</h3>',
+            '<h3>Claude Code</h3>',
+        ]
+        for title in titles:
+            self.assertIn(title, content)
+        positions = [content.index(title) for title in titles]
+        self.assertEqual(positions, sorted(positions))
+        section = content[positions[1]:positions[2]]
+        for text in ('web browser', 'Customize &gt; Connectors', 'Add custom connector',
+                     'https://mcp.opus-symmetry.fr/mcp', 'mobile app', 'free plan'):
+            self.assertIn(text, section)
+
+    def test_blocs_de_code_a_la_ligne_sur_cette_page(self):
+        response = self.client.get('/ai/')
+        self.assertContains(response, 'class="page page--wrap-code"')
+
     def test_page_dans_le_sitemap(self):
         response = self.client.get('/sitemap.xml')
         self.assertContains(response, '<loc>https://www.opus-symmetry.fr/ai/</loc>')
