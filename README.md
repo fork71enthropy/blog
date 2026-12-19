@@ -60,6 +60,7 @@ Create a `.env` file at the root of the project:
 ```
 SECRET_KEY=change-me
 DEBUG=True
+ADMIN_URL=my-admin/
 DATABASE_URL=postgresql://user:password@localhost:5432/blog_db
 EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 ```
@@ -87,7 +88,7 @@ python manage.py test
 | `SECRET_KEY` | Django secret key |
 | `DEBUG` | `True` in development only |
 | `DATABASE_URL` | PostgreSQL connection URL |
-| `ADMIN_URL` | Path of the admin site |
+| `ADMIN_URL` | Required, the app does not start without it. Path of the admin site, with a trailing slash |
 | `RESEND_API_KEY` | API key for outgoing email |
 | `EMAIL_BACKEND` | Email backend, console backend in development |
 | `MEDIA_ROOT` | Folder for uploaded images (a mounted volume in production) |

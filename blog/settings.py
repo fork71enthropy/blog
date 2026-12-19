@@ -28,7 +28,7 @@ SECRET_KEY = os.environ.get('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 #DEBUG = False
 DEBUG = config('DEBUG', default=False, cast=bool)
-ADMIN_URL = config('ADMIN_URL', default='Tuneseraspasadmindemonsitegrosclebard123409871738475793579@@#/')
+ADMIN_URL = config('ADMIN_URL')
 ALLOWED_HOSTS = [
     'web-production-56b64.up.railway.app',
     'opus-symmetry.fr',

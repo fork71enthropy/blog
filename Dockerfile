@@ -7,6 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN python manage.py collectstatic --noinput
+# ADMIN_URL est obligatoire : valeur factice, limitée à cette commande de build
+RUN ADMIN_URL=build-only/ python manage.py collectstatic --noinput
 
 CMD ["gunicorn", "blog.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]
